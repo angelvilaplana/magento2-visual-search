@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
 First release.
 
 ### Added
@@ -15,3 +17,6 @@ First release.
 - Weaviate multi2vec-clip embedding provider, replaceable through `EmbeddingProviderInterface`.
 - Upload validation, form key protection and per-client rate limiting; shopper photos are never stored.
 - Admin configuration under Stores > Configuration > Catalog > Visual Search.
+
+[Unreleased]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/angelvilaplana/magento2-visual-search/releases/tag/1.0.0
