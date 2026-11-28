@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="AngelVilaplana\VisualSearch\Api\EmbeddingProviderInterface" type="AngelVilaplana\VisualSearch\Model\Embedding\WeaviateClipProvider"/>
+    <preference for="AngelVilaplana\VisualSearch\Api\VisualSearchInterface" type="AngelVilaplana\VisualSearch\Model\VisualSearch"/>
+    <type name="AngelVilaplana\VisualSearch\Model\Search\OutOfCatalogDetector">
+        <arguments>
+            <argument name="genericLabels" xsi:type="array">
+                <item name="shoes" xsi:type="string">shoes</item>
+                <item name="boots" xsi:type="string">boots</item>
+                <item name="sneakers" xsi:type="string">sneakers</item>
+                <item name="sandals" xsi:type="string">sandals</item>
+                <item name="socks" xsi:type="string">socks</item>
+                <item name="underwear" xsi:type="string">underwear</item>
+                <item name="dresses" xsi:type="string">dresses</item>
+                <item name="skirts" xsi:type="string">skirts</item>
+                <item name="suits" xsi:type="string">suits</item>
+                <item name="ties" xsi:type="string">ties</item>
+                <item name="belts" xsi:type="string">belts</item>
+                <item name="scarves" xsi:type="string">scarves</item>
+                <item name="gloves" xsi:type="string">gloves</item>
+                <item name="hats" xsi:type="string">hats</item>
+                <item name="glasses" xsi:type="string">glasses</item>
+                <item name="jewelry" xsi:type="string">jewelry</item>
+                <item name="wallets" xsi:type="string">wallets</item>
+                <item name="umbrellas" xsi:type="string">umbrellas</item>
+                <item name="cosmetics" xsi:type="string">cosmetics</item>
+                <item name="perfume" xsi:type="string">perfume</item>
+                <item name="mobile_phones" xsi:type="string">mobile phones</item>
+                <item name="phone_cases" xsi:type="string">phone cases</item>
+                <item name="laptops" xsi:type="string">laptops</item>
+                <item name="keyboards" xsi:type="string">keyboards</item>
+                <item name="computer_mice" xsi:type="string">computer mice</item>
+                <item name="headphones" xsi:type="string">headphones</item>
+                <item name="cameras" xsi:type="string">cameras</item>
+                <item name="televisions" xsi:type="string">televisions</item>
+                <item name="remote_controls" xsi:type="string">remote controls</item>
+                <item name="video_game_consoles" xsi:type="string">video game consoles</item>
+                <item name="calculators" xsi:type="string">calculators</item>
+                <item name="electronics" xsi:type="string">electronics</item>
+                <item name="office_supplies" xsi:type="string">office supplies</item>
+                <item name="stationery" xsi:type="string">stationery</item>
+                <item name="books" xsi:type="string">books</item>
+                <item name="furniture" xsi:type="string">furniture</item>
+                <item name="lamps" xsi:type="string">lamps</item>
+                <item name="bedding" xsi:type="string">bedding</item>
+                <item name="towels" xsi:type="string">towels</item>
+                <item name="home_decor" xsi:type="string">home decor</item>
+                <item name="kitchenware" xsi:type="string">kitchenware</item>
+                <item name="cleaning_products" xsi:type="string">cleaning products</item>
+                <item name="tools" xsi:type="string">tools</item>
+                <item name="garden_tools" xsi:type="string">garden tools</item>
+                <item name="toys" xsi:type="string">toys</item>
+                <item name="baby_products" xsi:type="string">baby products</item>
+                <item name="musical_instruments" xsi:type="string">musical instruments</item>
+                <item name="food" xsi:type="string">food</item>
+                <item name="drinks" xsi:type="string">drinks</item>
+                <item name="plants" xsi:type="string">plants</item>
+                <item name="pets" xsi:type="string">pets</item>
+                <item name="cars" xsi:type="string">cars</item>
+                <item name="bicycles" xsi:type="string">bicycles</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

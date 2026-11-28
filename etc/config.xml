@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <visual_search>
+            <general>
+                <enabled>0</enabled>
+            </general>
+            <embedder>
+                <endpoint>http://embedder:8080</endpoint>
+                <timeout>30</timeout>
+                <batch_size>16</batch_size>
+            </embedder>
+            <search>
+                <result_limit>48</result_limit>
+                <max_upload_size>5</max_upload_size>
+                <rate_limit>10</rate_limit>
+                <relevance_margin>0.12</relevance_margin>
+                <near_identical_similarity>0.88</near_identical_similarity>
+            </search>
+            <category_recognition>
+                <enabled>1</enabled>
+                <threshold>0.5</threshold>
+                <detect_out_of_catalog>1</detect_out_of_catalog>
+            </category_recognition>
+        </visual_search>
+    </default>
+</config>

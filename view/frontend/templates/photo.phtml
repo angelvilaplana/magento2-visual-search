@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+use AngelVilaplana\VisualSearch\ViewModel\SearchPhoto;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var SearchPhoto $viewModel */
+$viewModel = $block->getData('view_model');
+?>
+<div class="visual-search-photo" data-mage-init="<?= $escaper->escapeHtmlAttr($viewModel->getMageInit()) ?>">
+    <span class="visual-search-photo-label"><?= $escaper->escapeHtml(__('Your photo')) ?></span>
+    <img class="visual-search-photo-image"
+         alt="<?= $escaper->escapeHtmlAttr(__('Your photo')) ?>"
+         data-role="visual-search-photo-image">
+</div>

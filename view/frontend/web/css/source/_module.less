@@ -1,0 +1,157 @@
+@visual-search__icon-size: 20px;
+@visual-search__icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E");
+@visual-search__desktop-offset: 36px;
+@visual-search__input-padding: 65px;
+@visual-search__desktop-width: 280px;
+@visual-search__mobile-input-margin: 15px;
+@visual-search__photo-height: 120px;
+
+& when (@media-common = true) {
+    .visual-search {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        height: @form-element-input__height;
+
+        &-trigger {
+            display: block;
+            width: @visual-search__icon-size;
+            height: @visual-search__icon-size;
+            cursor: pointer;
+
+            &::before {
+                .visual-search-icon(@visual-search__icon);
+            }
+
+            &:hover::before,
+            &:focus-within::before {
+                background-color: @header-icons-color-hover;
+            }
+
+            &:focus-within {
+                outline: 2px solid @focus__color;
+                outline-offset: 3px;
+            }
+        }
+
+        &-label,
+        &-input {
+            &:extend(.abs-visually-hidden all);
+        }
+
+        &.loading &-trigger {
+            opacity: .4;
+            cursor: progress;
+        }
+
+        &-message {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 220px;
+            margin-top: 6px;
+            padding: 8px 12px;
+            border: 1px solid @border-color__base;
+            background: @color-white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+            font-size: @font-size__s;
+
+            &.visible {
+                display: block;
+            }
+        }
+    }
+
+    .block-search .visual-search-input {
+        position: absolute;
+    }
+
+    .visual-search-photo {
+        display: none;
+        align-items: center;
+        gap: @indent__s;
+        margin-bottom: @indent__base;
+
+        &.visible {
+            display: flex;
+        }
+
+        &-label {
+            font-weight: @font-weight__semibold;
+        }
+
+        &-image {
+            max-height: @visual-search__photo-height;
+            padding: 4px;
+            border: 1px solid @border-color__base;
+            background: @color-white;
+        }
+    }
+
+    .visual-search-dropping .input-text {
+        outline: 2px dashed @focus__color;
+        outline-offset: 2px;
+        background-color: @color-gray94;
+    }
+}
+
+.visual-search-icon(@icon) {
+    content: '';
+    display: block;
+    width: @visual-search__icon-size;
+    height: @visual-search__icon-size;
+    background-color: @header-icons-color;
+    -webkit-mask: @icon no-repeat center / contain;
+    mask: @icon no-repeat center / contain;
+    transition: background-color .2s;
+}
+
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .block-search {
+        .control {
+            position: relative;
+
+            &:has(.visual-search) .input-text {
+                padding-right: @indent__xl;
+            }
+        }
+
+        .label:not(.active) + .control .visual-search-trigger {
+            display: none;
+        }
+
+        .visual-search {
+            top: @visual-search__mobile-input-margin;
+            right: @layout__width-xs-indent + @indent__s;
+
+            &-message {
+                position: fixed;
+                top: auto;
+                right: @layout__width-xs-indent;
+                bottom: @layout__width-xs-indent;
+                left: @layout__width-xs-indent;
+                z-index: 1000;
+                width: auto;
+            }
+        }
+    }
+}
+
+.media-width(@extremum, @break) when (@extremum = 'min') and (@break = @screen__m) {
+    .block-search:has(.visual-search) {
+        width: @visual-search__desktop-width;
+
+        .input-text {
+            padding-right: @visual-search__input-padding;
+        }
+    }
+
+    .block-search {
+        .visual-search {
+            top: 0;
+            right: @visual-search__desktop-offset;
+        }
+    }
+}

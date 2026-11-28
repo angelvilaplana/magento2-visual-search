@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+use AngelVilaplana\VisualSearch\ViewModel\SearchForm;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var SearchForm $viewModel */
+$viewModel = $block->getData('view_model');
+?>
+<div class="visual-search" data-mage-init="<?= $escaper->escapeHtmlAttr($viewModel->getMageInit()) ?>">
+    <label class="visual-search-trigger" title="<?= $escaper->escapeHtmlAttr(__('Search by image')) ?>">
+        <span class="visual-search-label"><?= $escaper->escapeHtml(__('Search by image')) ?></span>
+        <input type="file" class="visual-search-input" accept="image/*" data-role="visual-search-input">
+    </label>
+    <div class="visual-search-message" data-role="visual-search-message" role="status" aria-live="polite"></div>
+</div>

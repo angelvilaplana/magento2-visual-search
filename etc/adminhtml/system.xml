@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="visual_search" translate="label" sortOrder="910" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Visual Search</label>
+            <tab>catalog</tab>
+            <resource>AngelVilaplana_VisualSearch::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="embedder" translate="label" sortOrder="20" showInDefault="1">
+                <label>Embedding Server</label>
+                <field id="endpoint" translate="label comment" type="text" sortOrder="10" showInDefault="1" canRestore="1">
+                    <label>Endpoint</label>
+                    <comment>Base URL of the embedding server. Keep it on a private network.</comment>
+                    <validate>required-entry validate-url</validate>
+                </field>
+                <field id="timeout" translate="label" type="text" sortOrder="20" showInDefault="1" canRestore="1">
+                    <label>Timeout (seconds)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="batch_size" translate="label" type="text" sortOrder="30" showInDefault="1" canRestore="1">
+                    <label>Indexing Batch Size</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+            <group id="search" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Search</label>
+                <field id="result_limit" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum Results</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="max_upload_size" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum Upload Size (MB)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="rate_limit" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Searches per Minute per Client</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="relevance_margin" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Relevance Margin</label>
+                    <comment>Products less similar than the best result by more than this value are not shown. Lower values show fewer, closer results. Depends on the embedding model.</comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0-2</validate>
+                </field>
+                <field id="near_identical_similarity" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Near-Identical Similarity</label>
+                    <comment>Products at least this similar to the photo are shown even outside the recognized category, e.g. for screenshots of a product page. Depends on the embedding model.</comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0-1</validate>
+                </field>
+            </group>
+            <group id="category_recognition" translate="label comment" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Category Recognition</label>
+                <comment>Recognizes the product type in the image from the category names and shows only products of that category.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="categories" translate="label comment" type="multiselect" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Categories</label>
+                    <comment>Categories that describe product types (e.g. Jackets, Bags). Leave empty to use all active leaf categories. Names must be in English unless a multilingual model is used.</comment>
+                    <source_model>AngelVilaplana\VisualSearch\Model\Config\Source\Category</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="threshold" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Confidence</label>
+                    <comment>Probability between 0 and 1 required to apply the recognized category.</comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0-1</validate>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="detect_out_of_catalog" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Detect Products Not in the Catalog</label>
+                    <comment>Shows no results when the photo is clearly a product type the store does not sell, such as shoes in a clothing store.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

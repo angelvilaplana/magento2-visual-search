@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AngelVilaplana\VisualSearch\Test\Unit\Model\Embedding;
+
+use AngelVilaplana\VisualSearch\Model\Config;
+use AngelVilaplana\VisualSearch\Model\Embedding\WeaviateClipProvider;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\HTTP\Client\Curl;
+use Magento\Framework\HTTP\Client\CurlFactory;
+use Magento\Framework\Serialize\Serializer\Json;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+class WeaviateClipProviderTest extends TestCase
+{
+    public function testEmbedImagesSendsBatchesAndReturnsUnitVectors(): void
+    {
+        $curl = $this->createMock(Curl::class);
+        $curl->expects($this->exactly(2))
+            ->method('post')
+            ->with('http://embedder:8080/vectorize', $this->isString());
+        $curl->method('getStatus')->willReturn(200);
+        $curl->method('getBody')->willReturnOnConsecutiveCalls(
+            '{"imageVectors":[[3,4],[0,2]]}',
+            '{"imageVectors":[[1,0]]}'
+        );
+
+        $vectors = $this->createProvider($curl, 2)->embedImages(['first', 'second', 'third']);
+
+        $this->assertEqualsWithDelta([[0.6, 0.8], [0.0, 1.0], [1.0, 0.0]], $vectors, 0.0001);
+    }
+
+    public function testEmbedTextsSendsTextsAndReturnsUnitVectors(): void
+    {
+        $curl = $this->createMock(Curl::class);
+        $curl->expects($this->once())
+            ->method('post')
+            ->with('http://embedder:8080/vectorize', '{"texts":["a photo of jackets"]}');
+        $curl->method('getStatus')->willReturn(200);
+        $curl->method('getBody')->willReturn('{"textVectors":[[0,5]]}');
+
+        $vectors = $this->createProvider($curl, 16)->embedTexts(['a photo of jackets']);
+
+        $this->assertEqualsWithDelta([[0.0, 1.0]], $vectors, 0.0001);
+    }
+
+    public function testEmbedImagesFailsOnServerError(): void
+    {
+        $curl = $this->createStub(Curl::class);
+        $curl->method('getStatus')->willReturn(500);
+
+        $this->expectException(LocalizedException::class);
+
+        $this->createProvider($curl, 16)->embedImages(['image']);
+    }
+
+    public function testEmbedImagesFailsWhenVectorCountDoesNotMatch(): void
+    {
+        $curl = $this->createStub(Curl::class);
+        $curl->method('getStatus')->willReturn(200);
+        $curl->method('getBody')->willReturn('{"imageVectors":[[1,0]]}');
+
+        $this->expectException(LocalizedException::class);
+
+        $this->createProvider($curl, 16)->embedImages(['first', 'second']);
+    }
+
+    private function createProvider(Curl $curl, int $batchSize): WeaviateClipProvider
+    {
+        $curlFactory = $this->createStub(CurlFactory::class);
+        $curlFactory->method('create')->willReturn($curl);
+        $config = $this->createStub(Config::class);
+        $config->method('getEmbedderEndpoint')->willReturn('http://embedder:8080');
+        $config->method('getEmbedderTimeout')->willReturn(30);
+        $config->method('getEmbedderBatchSize')->willReturn($batchSize);
+
+        return new WeaviateClipProvider($curlFactory, new Json(), $config, $this->createStub(LoggerInterface::class));
+    }
+}

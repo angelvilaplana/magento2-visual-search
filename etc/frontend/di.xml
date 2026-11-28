@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\OpenSearch\SearchAdapter\Mapper">
+        <plugin name="angelvilaplana_visual_search_restrict_results" type="AngelVilaplana\VisualSearch\Plugin\OpenSearch\RestrictSearchToVisualResults"/>
+    </type>
+    <type name="Magento\Catalog\Model\Layer\Search\CollectionFilter">
+        <plugin name="angelvilaplana_visual_search_query_text" type="AngelVilaplana\VisualSearch\Plugin\Catalog\RunSearchWithoutQueryText"/>
+    </type>
+    <type name="Magento\CatalogSearch\Block\Result">
+        <plugin name="angelvilaplana_visual_search_texts" type="AngelVilaplana\VisualSearch\Plugin\CatalogSearch\ShowVisualSearchTexts"/>
+    </type>
+    <type name="Magento\Search\Model\Query">
+        <plugin name="angelvilaplana_visual_search_statistics" type="AngelVilaplana\VisualSearch\Plugin\Search\SkipSearchTermStatistics"/>
+    </type>
+</config>

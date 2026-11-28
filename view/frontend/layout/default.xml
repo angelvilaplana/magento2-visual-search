@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="top.search">
+            <block class="Magento\Framework\View\Element\Template" name="visual.search.form" template="AngelVilaplana_VisualSearch::form.phtml" ifconfig="visual_search/general/enabled">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">AngelVilaplana\VisualSearch\ViewModel\SearchForm</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>
