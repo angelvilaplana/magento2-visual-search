@@ -11,6 +11,7 @@ class Config
 {
     private const XML_PATH_ENABLED = 'visual_search/general/enabled';
     private const XML_PATH_EMBEDDER_ENDPOINT = 'visual_search/embedder/endpoint';
+    private const XML_PATH_EMBEDDER_API_KEY = 'visual_search/embedder/api_key';
     private const XML_PATH_EMBEDDER_TIMEOUT = 'visual_search/embedder/timeout';
     private const XML_PATH_EMBEDDER_BATCH_SIZE = 'visual_search/embedder/batch_size';
     private const XML_PATH_RESULT_LIMIT = 'visual_search/search/result_limit';
@@ -52,6 +53,16 @@ class Config
     public function getEmbedderEndpoint(): string
     {
         return rtrim((string) $this->scopeConfig->getValue(self::XML_PATH_EMBEDDER_ENDPOINT), '/');
+    }
+
+    /**
+     * Get the decrypted API key sent to the embedding server; empty when none is configured.
+     *
+     * @return string
+     */
+    public function getEmbedderApiKey(): string
+    {
+        return trim((string) $this->scopeConfig->getValue(self::XML_PATH_EMBEDDER_API_KEY));
     }
 
     /**

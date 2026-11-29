@@ -7,6 +7,7 @@
             </general>
             <embedder>
                 <endpoint>http://embedder:8080</endpoint>
+                <api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
                 <timeout>30</timeout>
                 <batch_size>16</batch_size>
             </embedder>

@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+### Added
+- Optional, encrypted **Embedding Server > API Key** setting, sent as an `Authorization: Bearer` header so the embedding server can run on a separate server behind an authenticating HTTPS proxy. The setting is marked as sensitive.
+- README section on securing the embedding server, with an nginx reverse proxy example.
+
+### Fixed
+- Commands to run the unit tests from an installed package in the README.
+
 ## [1.0.0] - 2026-11-29
 
 First release.
@@ -18,5 +27,6 @@ First release.
 - Upload validation, form key protection and per-client rate limiting; shopper photos are never stored.
 - Admin configuration under Stores > Configuration > Catalog > Visual Search.
 
-[Unreleased]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/angelvilaplana/magento2-visual-search/releases/tag/1.0.0
