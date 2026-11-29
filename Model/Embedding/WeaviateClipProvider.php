@@ -18,6 +18,7 @@ class WeaviateClipProvider implements EmbeddingProviderInterface
 {
     private const VECTORIZE_PATH = '/vectorize';
     private const HTTP_OK = 200;
+    private const AUTHORIZATION_SCHEME = 'Bearer ';
 
     /**
      * @param CurlFactory $curlFactory
@@ -82,6 +83,10 @@ class WeaviateClipProvider implements EmbeddingProviderInterface
         $curl = $this->curlFactory->create();
         $curl->setTimeout($this->config->getEmbedderTimeout());
         $curl->addHeader('Content-Type', 'application/json');
+        $apiKey = $this->config->getEmbedderApiKey();
+        if ($apiKey !== '') {
+            $curl->addHeader('Authorization', self::AUTHORIZATION_SCHEME . $apiKey);
+        }
 
         try {
             $curl->post(

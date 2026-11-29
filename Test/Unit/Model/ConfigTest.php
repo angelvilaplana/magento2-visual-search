@@ -17,6 +17,18 @@ class ConfigTest extends TestCase
         $this->assertSame('http://embedder:8080', $config->getEmbedderEndpoint());
     }
 
+    public function testApiKeyIsTrimmed(): void
+    {
+        $config = $this->config(['visual_search/embedder/api_key' => " secret-key\n"]);
+
+        $this->assertSame('secret-key', $config->getEmbedderApiKey());
+    }
+
+    public function testApiKeyIsEmptyWhenNotConfigured(): void
+    {
+        $this->assertSame('', $this->config([])->getEmbedderApiKey());
+    }
+
     public function testUploadSizeIsConvertedFromMegabytesToBytes(): void
     {
         $this->assertSame(5242880, $this->config(['visual_search/search/max_upload_size' => '5'])->getMaxUploadSize());

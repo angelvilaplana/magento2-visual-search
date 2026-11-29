@@ -82,9 +82,81 @@ Resources with the recommended model (`openai-clip-vit-base-patch16`, 512-dimens
 | Memory | ~3 GB |
 | CPU time per image | ~0.1–0.25 s (an NVIDIA GPU makes it much faster: start the container with `--gpus all -e ENABLE_CUDA=1`) |
 
-**Security:** the embedding server has no authentication. Keep it on a private network or bind it to localhost as above, and never expose it to the internet.
-
 **Other models:** other models are published as [image tags](https://hub.docker.com/r/semitechnologies/multi2vec-clip/tags), e.g. `sentence-transformers-clip-ViT-B-32-multilingual-v1-1.5.1` for category names that are not in English. After changing the model, run a full reindex and `bin/magento cache:flush`, and review the similarity settings below, which depend on the model. SigLIP models are not supported yet: the server tokenizes their text incorrectly ([weaviate/multi2vec-clip-inference#56](https://github.com/weaviate/multi2vec-clip-inference/issues/56)).
+
+### Securing the embedding server
+
+The embedding server has no authentication of its own: anyone who can reach it can use it. Never expose it to the internet directly.
+
+- **Same server or private network (recommended):** bind it to localhost as above, or keep it on an internal network or behind a firewall. No API key is needed.
+- **Separate server (e.g. a GPU server, or a hosting platform that cannot run it next to Magento):** put it behind a reverse proxy that serves HTTPS and accepts only requests with your API key. The module sends the key in an `Authorization: Bearer <key>` header.
+
+Generate a key:
+
+```bash
+openssl rand -hex 32
+```
+
+Example nginx configuration on the embedding server, with the embedder listening on `127.0.0.1:9090`:
+
+```nginx
+map $http_authorization $embedder_authorized {
+    default 0;
+    "Bearer <your-api-key>" 1;
+}
+
+server {
+    listen 443 ssl;
+    server_name embedder.example.com;
+    ssl_certificate     /etc/ssl/certs/embedder.example.com.crt;
+    ssl_certificate_key /etc/ssl/private/embedder.example.com.key;
+
+    client_max_body_size 64m;
+
+    if ($embedder_authorized = 0) {
+        return 401;
+    }
+
+    location = /vectorize {
+        limit_except POST {
+            deny all;
+        }
+        proxy_request_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Authorization "";
+        proxy_pass http://127.0.0.1:9090;
+    }
+
+    location = /meta {
+        limit_except GET {
+            deny all;
+        }
+        proxy_set_header Authorization "";
+        proxy_pass http://127.0.0.1:9090;
+    }
+
+    location / {
+        return 404;
+    }
+}
+```
+
+The proxy only allows the two endpoints the module and the checks below use, does not forward the key to the embedder, and streams images to it without writing them to disk (`proxy_request_buffering off`). `client_max_body_size` must fit an indexing batch: lower **Indexing Batch Size** if requests are rejected with *413*.
+
+Check the proxy from the Magento server:
+
+```bash
+curl -H "Authorization: Bearer <your-api-key>" https://embedder.example.com/meta
+```
+
+Then set **Embedding Server > Endpoint** to `https://embedder.example.com` and **Embedding Server > API Key** to the key, in the admin or with:
+
+```bash
+bin/magento config:set visual_search/embedder/api_key <your-api-key>
+```
+
+The key is encrypted with Magento's encryption key before it is stored, is only sent by the server (it never reaches the browser) and is marked as sensitive, so `bin/magento app:config:dump` does not write it to `app/etc/config.php`.
+
 
 ## Installation
 
@@ -118,6 +190,7 @@ The first full reindex takes about 0.1–0.3 s per product image on CPU.
 |---|---|---|
 | General > Enabled | No | Shows the camera button and enables indexing for the store view. |
 | Embedding Server > Endpoint | `http://embedder:8080` | Base URL of the embedding server. |
+| Embedding Server > API Key | Empty | Sent as `Authorization: Bearer <key>` to an embedding server behind an authenticating proxy (see *Securing the embedding server*). Stored encrypted. |
 | Embedding Server > Timeout (seconds) | 30 | Request timeout. |
 | Embedding Server > Indexing Batch Size | 16 | Images sent per request while indexing. |
 | Search > Maximum Results | 48 | Maximum number of similar products, paginated and filterable on the result page. |
@@ -147,6 +220,7 @@ The page heading shows the shopper photo, kept in the browser session storage; i
 - Uploaded images are validated with Magento's uploader, checked by their real content type and limited to 25 megapixels before being decoded, which prevents decompression bomb attacks.
 - Images are re-encoded before use, discarding metadata and any non-image content, and are never stored.
 - Search requests require a valid form key and are rate limited per IP address.
+- The embedding server API key is stored encrypted and is never sent to the browser or written to the logs.
 - Only validation errors are shown to shoppers; internal errors are logged in `var/log/exception.log`.
 
 ## Performance
@@ -169,6 +243,7 @@ The page heading shows the shopper photo, kept in the browser session storage; i
 |---|---|
 | No camera button | **General > Enabled** is *Yes* for the store view; flush the cache. |
 | "Something went wrong" when searching | `var/log/exception.log`; usually the embedding server is not reachable from Magento (`curl <endpoint>/meta` from the Magento server). |
+| `Unexpected embedding server response. {"status":401}` in `var/log/system.log` | **Embedding Server > API Key** does not match the key of the proxy. |
 | No results for any photo | The `angelvilaplana_visual_search` index was built (`bin/magento indexer:status`) and OpenSearch has the k-NN plugin. |
 | Products of the wrong type | Restrict **Category Recognition > Categories** to product-type categories. |
 | No filters on the result page | Enable **Use in Search Results Layered Navigation** on the product attributes. |

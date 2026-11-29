@@ -46,6 +46,21 @@ class WeaviateClipProviderTest extends TestCase
         $this->assertEqualsWithDelta([[0.0, 1.0]], $vectors, 0.0001);
     }
 
+    public function testApiKeyIsSentAsBearerToken(): void
+    {
+        $headers = $this->sentHeaders('secret-key');
+
+        $this->assertSame('Bearer secret-key', $headers['Authorization'] ?? null);
+    }
+
+    public function testNoAuthorizationHeaderIsSentWithoutApiKey(): void
+    {
+        $headers = $this->sentHeaders('');
+
+        $this->assertArrayNotHasKey('Authorization', $headers);
+        $this->assertSame('application/json', $headers['Content-Type'] ?? null);
+    }
+
     public function testEmbedImagesFailsOnServerError(): void
     {
         $curl = $this->createStub(Curl::class);
@@ -67,7 +82,28 @@ class WeaviateClipProviderTest extends TestCase
         $this->createProvider($curl, 16)->embedImages(['first', 'second']);
     }
 
-    private function createProvider(Curl $curl, int $batchSize): WeaviateClipProvider
+    /**
+     * @param string $apiKey
+     * @return array<string,string>
+     */
+    private function sentHeaders(string $apiKey): array
+    {
+        $headers = [];
+        $curl = $this->createStub(Curl::class);
+        $curl->method('addHeader')->willReturnCallback(
+            static function (string $name, string $value) use (&$headers): void {
+                $headers[$name] = $value;
+            }
+        );
+        $curl->method('getStatus')->willReturn(200);
+        $curl->method('getBody')->willReturn('{"textVectors":[[1,0]]}');
+
+        $this->createProvider($curl, 16, $apiKey)->embedTexts(['a photo of jackets']);
+
+        return $headers;
+    }
+
+    private function createProvider(Curl $curl, int $batchSize, string $apiKey = ''): WeaviateClipProvider
     {
         $curlFactory = $this->createStub(CurlFactory::class);
         $curlFactory->method('create')->willReturn($curl);
@@ -75,6 +111,7 @@ class WeaviateClipProviderTest extends TestCase
         $config->method('getEmbedderEndpoint')->willReturn('http://embedder:8080');
         $config->method('getEmbedderTimeout')->willReturn(30);
         $config->method('getEmbedderBatchSize')->willReturn($batchSize);
+        $config->method('getEmbedderApiKey')->willReturn($apiKey);
 
         return new WeaviateClipProvider($curlFactory, new Json(), $config, $this->createStub(LoggerInterface::class));
     }
