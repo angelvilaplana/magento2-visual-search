@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+### Added
+- `SearchForm` and `SearchPhoto` view models expose each value they configure (search URL, maximum file size and image side, photo storage key), so other frontends such as the [Hyvä compatibility module](https://github.com/angelvilaplana/magento2-visual-search-hyva) reuse them.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
@@ -27,6 +32,7 @@ First release.
 - Upload validation, form key protection and per-client rate limiting; shopper photos are never stored.
 - Admin configuration under Stores > Configuration > Catalog > Visual Search.
 
-[Unreleased]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/angelvilaplana/magento2-visual-search/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/angelvilaplana/magento2-visual-search/releases/tag/1.0.0

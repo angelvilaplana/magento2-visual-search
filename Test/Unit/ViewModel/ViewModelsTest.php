@@ -34,13 +34,30 @@ class ViewModelsTest extends TestCase
         );
     }
 
+    public function testSearchFormExposesEachValueForOtherFrontends(): void
+    {
+        $url = $this->createStub(UrlInterface::class);
+        $url->method('getUrl')->willReturn('https://store.test/visualsearch/search/');
+        $config = $this->createStub(Config::class);
+        $config->method('getMaxUploadSize')->willReturn(5242880);
+
+        $viewModel = new SearchForm($url, new Json(), $config);
+
+        $this->assertSame('https://store.test/visualsearch/search/', $viewModel->getSearchUrl());
+        $this->assertSame(5242880, $viewModel->getMaxFileSize());
+        $this->assertSame(1024, $viewModel->getMaxImageSide());
+        $this->assertSame(SearchPhoto::STORAGE_KEY_PREFIX, $viewModel->getPhotoStorageKeyPrefix());
+    }
+
     public function testSearchPhotoReadsThePhotoStoredForTheToken(): void
     {
         $request = $this->createStub(RequestInterface::class);
         $request->method('getParam')->willReturn('abc123');
 
-        $mageInit = json_decode((new SearchPhoto($request, new Json()))->getMageInit(), true);
+        $viewModel = new SearchPhoto($request, new Json());
+        $mageInit = json_decode($viewModel->getMageInit(), true);
 
+        $this->assertSame(SearchPhoto::STORAGE_KEY_PREFIX . 'abc123', $viewModel->getStorageKey());
         $this->assertSame(
             ['storageKey' => SearchPhoto::STORAGE_KEY_PREFIX . 'abc123'],
             $mageInit['AngelVilaplana_VisualSearch/js/visual-search-photo']
