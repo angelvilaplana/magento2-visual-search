@@ -157,7 +157,6 @@ bin/magento config:set visual_search/embedder/api_key <your-api-key>
 
 The key is encrypted with Magento's encryption key before it is stored, is only sent by the server (it never reaches the browser) and is marked as sensitive, so `bin/magento app:config:dump` does not write it to `app/etc/config.php`.
 
-
 ## Installation
 
 ```bash
@@ -171,7 +170,7 @@ In production mode, also run `bin/magento setup:di:compile` and `bin/magento set
 Then:
 
 1. Go to **Stores > Configuration > Catalog > Visual Search**.
-2. Set **Embedding Server > Endpoint** to the URL Magento uses to reach the embedding server (e.g. `http://127.0.0.1:9090`).
+2. Set **Embedding Server > Endpoint** to the URL Magento uses to reach the embedding server (e.g. `http://127.0.0.1:9090`). If it is behind an authenticating proxy, also set **Embedding Server > API Key** (see *Securing the embedding server*).
 3. Set **General > Enabled** to *Yes*.
 4. Build the index and keep it up to date with cron:
 
@@ -242,7 +241,7 @@ The page heading shows the shopper photo, kept in the browser session storage; i
 | Symptom | Check |
 |---|---|
 | No camera button | **General > Enabled** is *Yes* for the store view; flush the cache. |
-| "Something went wrong" when searching | `var/log/exception.log`; usually the embedding server is not reachable from Magento (`curl <endpoint>/meta` from the Magento server). |
+| "Something went wrong" when searching | `var/log/exception.log` and `var/log/system.log`; usually the embedding server is not reachable from Magento (`curl <endpoint>/meta` from the Magento server). |
 | `Unexpected embedding server response. {"status":401}` in `var/log/system.log` | **Embedding Server > API Key** does not match the key of the proxy. |
 | No results for any photo | The `angelvilaplana_visual_search` index was built (`bin/magento indexer:status`) and OpenSearch has the k-NN plugin. |
 | Products of the wrong type | Restrict **Category Recognition > Categories** to product-type categories. |
