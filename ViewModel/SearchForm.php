@@ -35,11 +35,51 @@ class SearchForm implements ArgumentInterface
     {
         return (string) $this->json->serialize([
             self::COMPONENT => [
-                'searchUrl' => $this->url->getUrl('visualsearch/search'),
-                'maxFileSize' => $this->config->getMaxUploadSize(),
-                'maxImageSide' => self::MAX_IMAGE_SIDE,
-                'photoStorageKeyPrefix' => SearchPhoto::STORAGE_KEY_PREFIX,
+                'searchUrl' => $this->getSearchUrl(),
+                'maxFileSize' => $this->getMaxFileSize(),
+                'maxImageSide' => $this->getMaxImageSide(),
+                'photoStorageKeyPrefix' => $this->getPhotoStorageKeyPrefix(),
             ],
         ]);
+    }
+
+    /**
+     * Get the URL the photo is uploaded to.
+     *
+     * @return string
+     */
+    public function getSearchUrl(): string
+    {
+        return $this->url->getUrl('visualsearch/search');
+    }
+
+    /**
+     * Get the largest accepted upload in bytes, after resizing in the browser.
+     *
+     * @return int
+     */
+    public function getMaxFileSize(): int
+    {
+        return $this->config->getMaxUploadSize();
+    }
+
+    /**
+     * Get the longest side in pixels the photo is resized to before upload.
+     *
+     * @return int
+     */
+    public function getMaxImageSide(): int
+    {
+        return self::MAX_IMAGE_SIDE;
+    }
+
+    /**
+     * Get the session storage key prefix under which the photo thumbnail is kept for the result page.
+     *
+     * @return string
+     */
+    public function getPhotoStorageKeyPrefix(): string
+    {
+        return SearchPhoto::STORAGE_KEY_PREFIX;
     }
 }

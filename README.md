@@ -230,7 +230,7 @@ The page heading shows the shopper photo, kept in the browser session storage; i
 
 ## Limitations
 
-- Luma-based themes. A Hyvä compatibility module is planned.
+- Luma-based themes. For Hyvä, install the [Hyvä compatibility module](https://github.com/angelvilaplana/magento2-visual-search-hyva) (`angelvilaplana/module-visual-search-hyva`).
 - OpenSearch only.
 - The main image of the default scope is indexed; store-view-specific main images are ignored.
 - Category recognition and out-of-catalog detection rely on English names with the default model.

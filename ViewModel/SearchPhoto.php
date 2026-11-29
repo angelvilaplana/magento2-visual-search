@@ -37,8 +37,18 @@ class SearchPhoto implements ArgumentInterface
     {
         return (string) $this->json->serialize([
             self::COMPONENT => [
-                'storageKey' => self::STORAGE_KEY_PREFIX . $this->request->getParam(ResultController::TOKEN_PARAM),
+                'storageKey' => $this->getStorageKey(),
             ],
         ]);
+    }
+
+    /**
+     * Get the session storage key of the photo searched for the current result token.
+     *
+     * @return string
+     */
+    public function getStorageKey(): string
+    {
+        return self::STORAGE_KEY_PREFIX . $this->request->getParam(ResultController::TOKEN_PARAM);
     }
 }
