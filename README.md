@@ -180,9 +180,12 @@ The page heading shows the shopper photo, kept in the browser session storage; i
 
 ## Running the tests
 
+Run them from the Magento test folders, which their configuration files expect:
+
 ```bash
 # Unit tests
-vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist vendor/angelvilaplana/module-visual-search/Test/Unit
+cd dev/tests/unit
+../../../vendor/bin/phpunit -c phpunit.xml.dist ../../../vendor/angelvilaplana/module-visual-search/Test/Unit
 
 # Integration tests (database and OpenSearch)
 cd dev/tests/integration
